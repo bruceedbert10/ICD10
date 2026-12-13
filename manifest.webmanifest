@@ -3,6 +3,7 @@
   "short_name": "ICD-10",
   "description": "Saran kode ICD-10 WHO 2010 dari keluhan pasien, bekerja offline.",
   "lang": "id",
+  "id": "/ICD10/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
