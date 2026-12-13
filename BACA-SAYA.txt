@@ -1,0 +1,36 @@
+PENCARI KODE ICD-10 — VERSI OFFLINE & ONLINE
+============================================
+
+Isi folder
+- index.html            : aplikasinya (seluruh basis data kode ada di dalam berkas ini)
+- sw.js                 : service worker, menyimpan aplikasi di perangkat agar bisa offline
+- manifest.webmanifest  : agar bisa "dipasang" seperti aplikasi
+- icon-*.png            : ikon aplikasi
+
+CARA 1 — Pasang sebagai aplikasi (disarankan, semua perangkat)
+1. Buat repositori publik baru di GitHub, misalnya "icd10".
+2. Unggah SEMUA berkas di folder ini ke repositori tersebut (Add file → Upload files).
+3. Settings → Pages → Source: "Deploy from a branch", Branch: main, folder / (root) → Save.
+4. Tunggu 1–2 menit, lalu buka https://<akun-github-anda>.github.io/icd10/
+5. Buka sekali saat online, lalu pasang:
+   - Android (Chrome)  : tombol "Pasang aplikasi" di aplikasi, atau menu ⋮ → Instal aplikasi / Tambahkan ke layar utama
+   - iPhone/iPad       : Safari → tombol Bagikan → Tambah ke Layar Utama
+   - Laptop (Chrome/Edge): ikon pasang di ujung kanan bilah alamat
+6. Setelah itu aplikasi bisa dibuka tanpa internet. Saat online, versi terbaru diambil otomatis.
+
+CARA 2 — Satu berkas, tanpa hosting
+Buka "ICD10 Offline.html" langsung di browser mana pun (laptop, HP, tablet).
+Tidak perlu internet, tetapi tidak bisa dipasang sebagai aplikasi.
+Di HP: simpan berkasnya, lalu buka lewat aplikasi Files dengan Chrome/Safari.
+
+VERSI ONLINE DI CLAUDE
+Artifact "Pencari kode ICD-10" di claude.ai tetap bisa dipakai saat online dan
+satu-satunya versi yang punya tombol "Analisis dengan Claude".
+
+MEMPERBARUI APLIKASI
+Bila index.html diubah, naikkan juga nomor versi di baris pertama sw.js
+(misalnya 'icd10-v1' → 'icd10-v2') agar perangkat mengambil versi baru.
+
+CATATAN
+Kode mengacu ICD-10 WHO edisi 2010 (dipakai INA-CBG/BPJS). Pastikan kode final
+di https://icd.who.int/browse10/2010/en sebelum dipakai untuk klaim.
