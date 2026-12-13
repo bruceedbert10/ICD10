@@ -32,7 +32,7 @@ icon-maskable-512.png, apple-touch-icon.png
 
 5. MEMPERBARUI
    Ganti index.html di repo, lalu naikkan versi di baris kedua sw.js
-   ('icd10-v3' -> 'icd10-v4'). Buka aplikasi 1-2 kali saat online.
+   ('icd10-v4' -> 'icd10-v5'). Buka aplikasi 1-2 kali saat online.
 
 6. BERKAS "ICD10 offline.html"
    Bisa dibuka langsung tanpa hosting (Android: Chrome; iPhone: Safari).

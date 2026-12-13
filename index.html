@@ -42,9 +42,9 @@ header p{margin:0;color:var(--mute);font-size:15px;max-width:52ch}
 #ios{display:none}
 </style>
 <header>
-  <h1>Keluhan → <b>ICD-10</b></h1>
+  <h1>S/O → <b>ICD-10</b></h1>
   <div id="net"><span id="dot"></span><span id="nett">Memeriksa koneksi…</span><button id="inst" hidden>Pasang aplikasi</button></div>
-  <p>Ketik keluhan dan temuan pasien. Alat ini menyarankan kode gejala, kemungkinan diagnosis, dan kode penyebab luar menurut ICD-10 WHO versi 2010 (versi yang dipakai INA-CBG/BPJS).</p>
+  <p>Tempel Subjective dan Objective pasien. Alat ini membaca anamnesis, riwayat, TTV, dan pemeriksaan fisik, lalu menyarankan kode gejala, diagnosis, dan penyebab luar menurut ICD-10 WHO 2010 (INA-CBG/BPJS).</p>
 </header>
 
 <style>
@@ -53,7 +53,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 40px;display:grid;gap:20px;
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .input{border-top:6px solid var(--acc)}
 label{font-size:14px;font-weight:500;color:var(--mute);display:block;margin-bottom:6px}
-textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);font-size:17px;line-height:1.5}
+textarea{width:100%;min-height:260px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);font-size:17px;line-height:1.5}
 .ctx{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;align-items:end}
 .ctx input[type=number],.ctx select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;width:110px}
 .chk{display:flex;gap:8px;align-items:center;height:44px;font-size:15px;color:var(--ink);margin:0}
@@ -65,9 +65,18 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
 <main>
 <div>
   <section class="panel input">
-    <label for="q">Keluhan, riwayat, dan temuan</label>
-    <textarea id="q" spellcheck="false">Demam 5 hari, makin tinggi sore hari, sakit kepala, nyeri ulu hati, mual, belum BAB 3 hari. Tidak ada mimisan.</textarea>
-    <p class="note">Isian di atas hanya contoh; hapus dan ketik keluhan pasien Anda. Kata yang didahului "tidak/tanpa/menyangkal" diabaikan.</p>
+    <label for="q">Tempel Subjective dan Objective (S/O)</label>
+    <textarea id="q" spellcheck="false">S/
+RPS: nyeri ulu hati sejak 2 hari, disertai mual dan muntah 3x isi makanan. Keluhan seperti demam, BAB hitam, sesak napas disangkal.
+RPD: riwayat hipertensi disangkal. Riwayat DM disangkal.
+R. alergi: -
+
+O/
+KU: tampak sakit sedang, kesadaran compos mentis, GCS E4M6V5 = 15
+TTV: TD 150/95 mmHg, N 104x/menit, RR 20x/menit, S 37.9°C, SpO2 98% RA
+Mata: konjungtiva anemis -/-, sklera ikterik -/-
+Abdomen: datar, bising usus (+) normal, supel, nyeri tekan (+) epigastrium, hepar dan lien tidak teraba</textarea>
+    <p class="note">Isian di atas hanya contoh; ganti dengan S/O pasien Anda. Temuan yang "disangkal", bertanda (-) atau -/-, dan "tidak ada…" tidak dikode; TTV dibaca otomatis.</p>
     <div class="ctx">
       <div><label for="age">Usia (tahun)</label><input id="age" type="number" min="0" max="120" inputmode="numeric"></div>
       <div><label for="sex">Jenis kelamin</label><select id="sex"><option value="">—</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
@@ -101,8 +110,12 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
 .empty{color:var(--mute);font-size:15px;margin:8px 0 0}
 .hint{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:0}
 .hint+.hint{margin-top:8px}
+#vit{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#vit:empty{display:none}
+.vc{font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px}.vc.ab{border-color:var(--acc);color:var(--accink);font-weight:700}
+.negs{font-size:14px;color:var(--mute);margin:12px 0 0}
 @media(max-width:600px){.item{grid-template-columns:auto minmax(0,1fr)}.item .btns{grid-column:1/3}.item .why{grid-column:1/3}}
 </style>
+  <div id="vit" aria-label="Tanda vital yang terbaca"></div>
   <div id="hints"></div>
   <div class="res" id="res"></div>
 
@@ -184,10 +197,12 @@ R56.0|Kejang demam|kejang demam,step,febrile seizure,febrile convulsion|G
 R56.8|Kejang lain dan tidak spesifik|kejang,konvulsi,seizure,kelojotan|G
 R51|Nyeri kepala|sakit kepala,nyeri kepala,pusing kepala,kepala sakit,sefalgia,cefalgia,headache,kepala cekot|G
 R42|Pusing dan rasa melayang (termasuk vertigo YTT)|pusing,puyeng,kliyengan,melayang,dizziness,vertigo,berputar,leng|G
-R55|Sinkop dan kolaps|pingsan,sinkop,syncope,semaput,kolaps|G
+R55|Sinkop dan kolaps (termasuk presinkop)|pingsan,sinkop,syncope,semaput,kolaps,pandangan gelap,pandangan menggelap,mata berkunang,berkunang kunang,mau pingsan,presinkop|G
 R40.2|Koma, tidak spesifik|koma,tidak sadar,penurunan kesadaran,tidak respons|G
+R00.1|Bradikardia, tidak spesifik|bradikardia,nadi lambat|G
+R09.0|Asfiksia (termasuk hipoksemia)|hipoksemia,hipoksia,desaturasi|G
 R40.0|Somnolen|somnolen,mengantuk terus,ngantuk berat|G
-R41.0|Disorientasi, tidak spesifik|bingung,disorientasi,linglung,confusion,meracau,ngelantur|G
+R41.0|Disorientasi, tidak spesifik|bingung,disorientasi,linglung,confusion,meracau,ngelanturperubahan perilaku,berubahan perilaku|G
 R53|Malaise dan kelelahan|lemas,lemah badan,lelah,letih,lesu,capek,malaise,fatigue,loyo|G
 R52.9|Nyeri, tidak spesifik|nyeri seluruh badan,pegal,linu,badan sakit|G
 R05|Batuk|batuk,cough,berdahak|G
@@ -209,7 +224,7 @@ R03.0|Tekanan darah tinggi tanpa diagnosis hipertensi|tensi tinggi,tekanan darah
 R01.1|Murmur jantung, tidak spesifik|murmur,bising jantung|G
 R23.0|Sianosis|sianosis,kebiruan,bibir biru|G
 R57.9|Syok, tidak spesifik|syok,shock,akral dingin|G
-R10.1|Nyeri terlokalisasi di perut atas|ulu hati,epigastrium,epigastrik,nyeri perut atas,perih lambung,uluhati|G
+R10.1|Nyeri terlokalisasi di perut atas|ulu hati,epigastrium,epigastrik,epigastrica,nyeri perut atas,nyeri perut bagian atas,perut bagian atas,perih lambung,uluhati,ruq,luq,kuadran kanan atas,kuadran kiri atas,hipokondrium|G
 R10.3|Nyeri terlokalisasi di perut bawah|nyeri perut bawah,perut bawah sakit,nyeri perut kanan bawah,nyeri perut kiri bawah,suprapubik|G
 R10.4|Nyeri perut lain dan tidak spesifik|nyeri perut,sakit perut,perut sakit,mules,melilit,kolik abdomen,abdominal pain|G
 R10.0|Akut abdomen|akut abdomen,perut papan,defans muskular|G
@@ -218,13 +233,13 @@ R11|Mual dan muntah|mual,muntah,enek,eneg,nausea,vomitus,vomit|G
 R12|Heartburn|panas di dada,dada terbakar,heartburn,rasa terbakar di dada|G
 R13|Disfagia|susah menelan,sulit menelan,disfagia,tersedak|G
 R14|Flatulensi dan kondisi terkait (kembung)|kembung,begah,perut penuh,banyak kentut,sendawa|G
-R17|Ikterus, tidak spesifik|kuning,ikterik,ikterus,jaundice|G
-R18|Asites|asites,perut membesar berisi cairan|G
+R17|Ikterus, tidak spesifik|kuning,ikterik,ikterus,jaundice,sklera ikterik|G
+R18|Asites|asites,ascites,perut membesar berisi cairan,shifting dullness,undulasi|G
 R19.0|Pembengkakan, massa, dan benjolan intraabdomen|benjolan di perut,massa abdomen,massa perut|G
 R19.4|Perubahan pola buang air besar|perubahan pola bab,bab tidak teratur|G
 K59.0|Konstipasi|sembelit,konstipasi,susah bab,sulit bab,tidak bab,belum bab,bab keras|G
-K92.0|Hematemesis|muntah darah,hematemesis|G
-K92.1|Melena|bab hitam,melena,tinja hitam,feses hitam|G
+K92.0|Hematemesis|muntah darah,hematemesis,muntah hitam,muntahan hitam,muntahan darah|G
+K92.1|Melena|bab hitam,melena,tinja hitam,feses hitam,bab seperti aspal,hitam seperti aspal|G
 K62.5|Perdarahan anus dan rektum|bab berdarah,bab darah,darah segar dari anus,hematokezia|G
 R15|Inkontinensia feses|tidak bisa menahan bab,inkontinensia feses|G
 R30.0|Disuria|nyeri bak,sakit bak,anyang anyangan,disuria,perih saat kencing,nyeri kencing,sakit kencing,panas saat kencing,nyeri saat kencing|G
@@ -263,10 +278,10 @@ R58|Perdarahan, tidak diklasifikasikan di tempat lain|perdarahan,berdarah|G
 R73.9|Hiperglikemia, tidak spesifik|gula darah tinggi,gds tinggi,hiperglikemia|G
 E16.2|Hipoglikemia, tidak spesifik|hipoglikemia,gula darah rendah,gula drop,gds rendah|G
 E86|Deplesi volume (dehidrasi)|dehidrasi,kurang cairan,mata cekung,turgor menurun|G
-D64.9|Anemia, tidak spesifik|anemia,pucat,hb rendah,kurang darah|G
+D64.9|Anemia, tidak spesifik|anemia,pucat,hb rendah,kurang darah,konjungtiva anemis,anemis|G
 D69.6|Trombositopenia, tidak spesifik|trombosit turun,trombositopenia,trombosit rendah|G
-R16.0|Hepatomegali|hepatomegali,hati membesar|G
-R16.1|Splenomegali|splenomegali,limpa membesar|G
+R16.0|Hepatomegali|hepatomegali,hati membesar,hepar teraba membesar,hepar membesar,hepar teraba,hepar teraba pembesaran|G
+R16.1|Splenomegali|splenomegali,limpa membesar,lien teraba,lien membesar,schuffner|G
 R43.0|Anosmia|anosmia,tidak bisa mencium,hilang penciuman|G
 H57.1|Nyeri mata|nyeri mata,sakit mata,mata sakit,mata perih,mata ngeres|G
 H53.9|Gangguan penglihatan, tidak spesifik|penglihatan kabur,pandangan kabur,mata kabur,buram,penglihatan menurun|G
@@ -290,20 +305,20 @@ N91.2|Amenore, tidak spesifik|tidak haid,telat haid,terlambat haid,amenore|G
 G47.0|Gangguan memulai dan mempertahankan tidur|susah tidur,insomnia,tidak bisa tidur,sulit tidur|G
 T78.4|Alergi, tidak spesifik|alergi,reaksi alergi,alergi obat,alergi makanan|G
 T78.3|Edema angioneurotik|bibir bengkak,kelopak mata bengkak,angioedema|G
-A01.0|Demam tifoid|tifoid,tipes,tifus,typhoid,widal,tubex|D|R50.9 R51 R10.1 R10.4 R11 K59.0 A09.9 R63.0 R53
-A90|Demam dengue|demam dengue,dengue fever,ns1|D|R50.9 R51 M79.1 M25.5 R21 H57.1 D69.6 R11 R53
-A91|Demam berdarah dengue|demam berdarah,dbd,dhf|D|R50.9 R04.0 R21 D69.6 R10.1 R11 K92.0 K92.1 R57.9
-B54|Malaria, tidak spesifik|malaria|D|R50.9 R68.8 R51 R61.9 R11 R17 R16.1 D64.9
+A01.0|Demam tifoid|tifoid,tipes,tifus,typhoid,widal,tubex|D|!R50.9 R51 R10.1 R10.4 R11 K59.0 A09.9 R63.0 R53
+A90|Demam dengue|demam dengue,dengue fever,ns1|D|!R50.9 R51 M79.1 M25.5 R21 H57.1 D69.6 R11 R53
+A91|Demam berdarah dengue|demam berdarah,dbd,dhf|D|!R50.9 R04.0 R21 D69.6 R10.1 R11 K92.0 K92.1 R57.9
+B54|Malaria, tidak spesifik|malaria|D|!R50.9 R68.8 R51 R61.9 R11 R17 R16.1 D64.9
 B50.9|Malaria falsiparum, tidak spesifik|malaria falsiparum,falciparum,malaria tropika|D
 B51.9|Malaria vivaks tanpa komplikasi|malaria vivaks,vivax,malaria tersiana|D
-A27.9|Leptospirosis, tidak spesifik|leptospirosis,air banjir,kena banjir|D|R50.9 M79.1 R17 R51 H57.1 R34
-A15.0|TB paru, terkonfirmasi mikroskopis sputum|tb paru,tbc,tuberkulosis,bta positif,tcm positif|D|R05 R04.2 R50.9 R61.9 R63.4 R63.0
+A27.9|Leptospirosis, tidak spesifik|leptospirosis,air banjir,kena banjir|D|!R50.9 M79.1 R17 R51 H57.1 R34
+A15.0|TB paru, terkonfirmasi mikroskopis sputum|tb paru,tbc,tuberkulosis,bta positif,tcm positif|D|!R05/R04.2 R50.9 R61.9 R63.4 R63.0
 A16.2|TB paru tanpa konfirmasi bakteriologis/histologis|tb klinis,tb paru klinis,bta negatif|D
 A09.9|Gastroenteritis dan kolitis, asal tidak spesifik (diare)|diare,mencret,bab cair,buang air besar cair,menceret,bab encer,gastroenteritis,gea,muntaber|D|R11 R10.4 R50.9 E86
 A09.0|Gastroenteritis dan kolitis infeksius lain|diare infeksi,gastroenteritis infeksi,kolitis infeksi|D
-A03.9|Shigelosis, tidak spesifik (disentri basiler)|disentri,bab lendir darah,bab berlendir berdarah,shigella|D|A09.9 K62.5 R50.9 R10.4
+A03.9|Shigelosis, tidak spesifik (disentri basiler)|disentri,bab lendir darah,bab berlendir berdarah,shigella|D|!A09.9/K62.5 R50.9 R10.4
 A06.0|Disentri amuba akut|amuba,amubiasis,disentri amuba|D
-A05.9|Keracunan makanan bakterial, tidak spesifik|keracunan makanan,food poisoning|D|R11 A09.9 R10.4
+A05.9|Keracunan makanan bakterial, tidak spesifik|keracunan makanan,food poisoning|D|!A09.9/R11 R10.4
 A08.4|Infeksi usus virus, tidak spesifik|rotavirus,diare virus,norovirus|D
 B82.9|Parasitosis usus, tidak spesifik|cacingan,cacing|D
 B80|Enterobiasis (cacing kremi)|kremi,gatal anus malam,oxyuris|D
@@ -312,18 +327,18 @@ B01.9|Varisela tanpa komplikasi|cacar air,varisela,varicella,chickenpox|D|R21 R5
 B02.9|Herpes zoster tanpa komplikasi|herpes zoster,cacar ular,dompo,zoster|D|R21 R52.9
 B00.1|Dermatitis vesikular herpesvirus (herpes labialis)|herpes labialis,herpes simpleks,lepuh bibir|D
 B04|Mpox (monkeypox)|mpox,monkeypox|D
-B05.9|Campak tanpa komplikasi|campak,morbili,measles,tampek|D|R50.9 R21 R05 H57.1
+B05.9|Campak tanpa komplikasi|campak,morbili,measles,tampek|D|!R50.9 R21 R05 H57.1
 B06.9|Rubela tanpa komplikasi|rubela,rubella,campak jerman|D
 B26.9|Parotitis epidemika tanpa komplikasi (gondongan)|gondongan,mumps,parotitis|D|R50.9
-B08.4|Stomatitis vesikular enteroviral dengan eksantema (HFMD)|flu singapura,hfmd,tangan kaki mulut,hand foot mouth|D|R50.9 R21 K12.0
-B34.9|Infeksi virus, tidak spesifik|infeksi virus,viral infection,sindrom virus|D|R50.9 M79.1 R51 R53
+B08.4|Stomatitis vesikular enteroviral dengan eksantema (HFMD)|flu singapura,hfmd,tangan kaki mulut,hand foot mouth|D|!R50.9 R21 K12.0
+B34.9|Infeksi virus, tidak spesifik|infeksi virus,viral infection,sindrom virus|D|!R50.9 M79.1 R51 R53
 U07.1|COVID-19, virus teridentifikasi|covid,sars cov 2,swab positif,antigen positif,pcr positif|D|R50.9 R05 R06.0 R43.0 R07.0
 J00|Nasofaringitis akut (common cold)|pilek,common cold,selesma,flu,hidung meler,ingus,meler,hidung tersumbat,hidung mampet|D|R05 R50.9 R07.0 R51
-J02.9|Faringitis akut, tidak spesifik|faringitis,radang tenggorok,pharyngitis|D|R07.0 R50.9 R05
-J03.9|Tonsilitis akut, tidak spesifik|tonsilitis,amandel,radang amandel|D|R07.0 R50.9
+J02.9|Faringitis akut, tidak spesifik|faringitis,radang tenggorok,pharyngitis|D|!R07.0 R50.9 R05
+J03.9|Tonsilitis akut, tidak spesifik|tonsilitis,amandel,radang amandel|D|!R07.0 R50.9
 J01.9|Sinusitis akut, tidak spesifik|sinusitis,nyeri wajah,ingus kental|D|R51 R50.9
-J06.9|Infeksi saluran napas atas akut, tidak spesifik|ispa,infeksi saluran pernapasan atas,urti|D|R05 R50.9 R07.0
-J18.9|Pneumonia, tidak spesifik|pneumonia,radang paru,paru basah,ronki|D|R05 R50.9 R06.0 R07.1
+J06.9|Infeksi saluran napas atas akut, tidak spesifik|ispa,infeksi saluran pernapasan atas,urti|D|!R05/R07.0 R50.9
+J18.9|Pneumonia, tidak spesifik|pneumonia,radang paru,paru basah,ronki|D|!R05/R06.0/R09.0 R50.9 R07.1
 J20.9|Bronkitis akut, tidak spesifik|bronkitis,bronchitis|D|R05 R50.9
 J21.9|Bronkiolitis akut, tidak spesifik|bronkiolitis|D|R05 R06.2 R06.0 R50.9
 J05.0|Laringitis obstruktif akut (croup)|croup,batuk menggonggong,batuk seperti anjing|D|R06.1 R05 R50.9 R49.0
@@ -345,30 +360,37 @@ I48|Fibrilasi dan flutter atrium|fibrilasi atrium,atrial fibrillation,flutter at
 I47.1|Takikardia supraventrikular|svt,takikardia supraventrikular|D|R00.2 R00.0
 I64|Stroke, tidak dinyatakan perdarahan atau infark|stroke,strok,cva,angin ahmar|D|G81.9 R47.1 R47.0 R20.0 R40.2 R51
 I63.9|Infark serebri, tidak spesifik|stroke iskemik,stroke infark,infark serebri,stroke non hemoragik|D
-I61.9|Perdarahan intraserebral, tidak spesifik|stroke hemoragik,perdarahan otak,pecah pembuluh darah otak|D
+I61.9|Perdarahan intraserebral, tidak spesifik|stroke hemoragik,perdarahan otak,pecah pembuluh darah otak|D|R51 R11 R03.0 G81.9 R47.1 R40.2
+I67.4|Ensefalopati hipertensif|ensefalopati hipertensi,ensefalopati hipertensif|D|R03.0 R51 R11 R41.0 R56.8 H53.9
+A41.9|Sepsis, tidak spesifik|sepsis,septikemia,syok septik|D
 G45.9|Serangan iskemik serebral sementara (TIA)|transient ischemic attack,serangan iskemik sementara|D
 I80.2|Flebitis dan tromboflebitis pembuluh dalam tungkai bawah (DVT)|dvt,trombosis vena dalam,deep vein|D|R60.0 M79.6
 I26.9|Emboli paru tanpa kor pulmonale akut|emboli paru,pulmonary embolism|D
 I95.9|Hipotensi, tidak spesifik|hipotensi,tekanan darah rendah,tensi rendah,darah rendah|D|R42 R55
 I83.9|Varises tungkai tanpa ulkus atau inflamasi|varises|D
 I84.9|Hemoroid tanpa komplikasi, tidak spesifik|hemoroid,wasir,ambeien,ambeyen,bawasir|D|K62.5
-K21.9|Penyakit refluks gastroesofagus tanpa esofagitis|gerd,refluks,asam lambung naik,acid reflux|D|R12 R10.1 R11
+K21.9|Penyakit refluks gastroesofagus tanpa esofagitis|gerd,refluks,asam lambung naik,acid reflux|D|!R12/R10.1 R11
 K30|Dispepsia|dispepsia,maag,sakit maag|D|R10.1 R14 R11
 K29.7|Gastritis, tidak spesifik|gastritis,radang lambung|D|R10.1 R11
-K29.0|Gastritis hemoragik akut|gastritis hemoragik,gastritis erosif|D|K92.0 K92.1
+K29.0|Gastritis hemoragik akut|gastritis hemoragik,gastritis erosif|D|K92.0 K92.1 R10.1 Z72.1
 K27.9|Ulkus peptikum, lokasi tidak spesifik|ulkus peptikum,tukak lambung,ulkus lambung|D
-K35.9|Apendisitis akut, tidak spesifik|apendisitis,usus buntu,appendisitis,mcburney|D|R10.3 R10.4 R50.9 R11 R63.0
+K35.9|Apendisitis akut, tidak spesifik|apendisitis,usus buntu,appendisitis,mcburney|D|!R10.3/R10.4 R50.9 R11 R63.0
 K40.9|Hernia inguinalis unilateral tanpa obstruksi atau gangren|hernia inguinalis,turun berok,burut,hernia|D
 K40.3|Hernia inguinalis unilateral dengan obstruksi tanpa gangren|hernia inkarserata,hernia terjepit|D
 K56.7|Ileus, tidak spesifik|ileus,tidak bisa kentut,obstruksi usus|D|R14 R11 K59.0 R10.4
-K80.2|Batu kandung empedu tanpa kolesistitis|batu empedu,kolelitiasis,gallstone|D|R10.1 R11
-K81.0|Kolesistitis akut|kolesistitis,radang empedu,murphy sign|D|R10.1 R50.9 R11 R17
-K85.9|Pankreatitis akut, tidak spesifik|pankreatitis|D|R10.1 R11
-K74.6|Sirosis hati lain dan tidak spesifik|sirosis|D|R18 R17 K92.0
+K80.2|Batu kandung empedu tanpa kolesistitis|batu empedu,kolelitiasis,gallstone|D|!R10.1 R11
+K81.0|Kolesistitis akut|kolesistitis,radang empedu,murphy sign|D|!R10.1 R50.9 R11 R17
+K85.9|Pankreatitis akut, tidak spesifik|pankreatitis|D|!R10.1 R11
+K74.6|Sirosis hati lain dan tidak spesifik|sirosis|D|R18 R17 K92.0 R16.1
+K70.1|Hepatitis alkoholik|hepatitis alkoholik,alcoholic hepatitis|D|Z72.1 R17 R16.0 R10.1 R50.9
+K70.3|Sirosis hati alkoholik|sirosis alkoholik,sirosis hepatis alkoholik|D|Z72.1 R18 R17 K92.0 R16.1
+K70.9|Penyakit hati alkoholik, tidak spesifik|penyakit hati alkoholik,alcoholic liver|D|Z72.1 R17 R16.0 R18 R10.1
+C22.0|Karsinoma sel hati (hepatoma)|hepatoma,hcc,karsinoma hepatoseluler,kanker hati|D|R16.0 R18 R17 R63.4 R10.1
+K22.6|Sindrom laserasi-perdarahan gastroesofagus (Mallory-Weiss)|mallory weiss|D|R11 K92.0
 K75.0|Abses hati|abses hati|D|R50.9 R16.0 R10.1
-B15.9|Hepatitis A tanpa koma hepatik|hepatitis a,hav|D|R17 R50.9 R11 R63.0
+B15.9|Hepatitis A tanpa koma hepatik|hepatitis a,hav|D|!R17 R50.9 R11 R63.0
 B16.9|Hepatitis B akut tanpa agen delta dan tanpa koma hepatik|hepatitis b akut,hbsag positif|D
-B19.9|Hepatitis virus tidak spesifik tanpa koma|hepatitis,radang hati,sakit kuning,sakit liver|D|R17 R11 R53 R63.0
+B19.9|Hepatitis virus tidak spesifik tanpa koma|hepatitis,radang hati,sakit kuning,sakit liver|D|!R17 R11 R53 R63.0
 K12.0|Stomatitis aftosa rekuren (sariawan)|sariawan,seriawan,stomatitis,aftosa|D
 K02.9|Karies gigi, tidak spesifik|karies,gigi berlubang,gigi bolong|D|K08.8
 K04.7|Abses periapikal tanpa sinus|abses gigi,abses periapikal,pipi bengkak karena gigi|D|K08.8
@@ -376,9 +398,9 @@ K05.0|Gingivitis akut|gingivitis,gusi bengkak,gusi berdarah,radang gusi|D
 K60.2|Fisura ani, tidak spesifik|fisura ani,anus robek,nyeri saat bab|D|K62.5
 K58.9|Sindrom usus iritabel tanpa diare|ibs,irritable bowel|D
 K52.9|Gastroenteritis dan kolitis noninfektif, tidak spesifik|kolitis noninfeksi,gastroenteritis noninfeksi|D
-N39.0|Infeksi saluran kemih, lokasi tidak spesifik|isk,infeksi saluran kemih,uti,infeksi kencing|D|R30.0 R35 R50.9 R10.3 R31
+N39.0|Infeksi saluran kemih, lokasi tidak spesifik|isk,infeksi saluran kemih,uti,infeksi kencing|D|!R30.0/R35/R31 R50.9 R10.3
 N30.0|Sistitis akut|sistitis,radang kandung kemih|D|R30.0 R35 R10.3
-N10|Nefritis tubulo-interstisial akut (pielonefritis)|pielonefritis,infeksi ginjal|D|R50.9 M54.5 R30.0 R11 R68.8
+N10|Nefritis tubulo-interstisial akut (pielonefritis)|pielonefritis,infeksi ginjal|D|!R30.0/M54.5/R35 !R50.9 R11 R68.8
 N20.0|Batu ginjal|batu ginjal,nefrolitiasis,kencing batu|D|M54.5 R31
 N20.1|Batu ureter|batu ureter,ureterolitiasis|D
 N23|Kolik renal, tidak spesifik|kolik renal,kolik ginjal,nyeri pinggang menjalar|D|M54.5 R31 R11
@@ -420,18 +442,19 @@ G51.0|Bell's palsy|bell palsy,bells palsy,mulut mencong,wajah mencong,wajah pero
 H81.1|Vertigo posisional paroksismal benigna (BPPV)|bppv,vertigo posisional,berputar saat menoleh,berputar saat bangun|D|R42 R11
 H81.0|Penyakit Meniere|meniere|D|R42 H93.1 H91.9
 G56.0|Sindrom terowongan karpal|carpal tunnel,cts,kesemutan jari|D|R20.2
-G03.9|Meningitis, tidak spesifik|meningitis,kaku kuduk,radang selaput otak|D|R50.9 R51 R11 R56.8 R40.2
+G03.9|Meningitis, tidak spesifik|meningitis,kaku kuduk,radang selaput otak|D|!R50.9 R51 R11 R56.8 R40.2
 G04.9|Ensefalitis, mielitis, dan ensefalomielitis, tidak spesifik|ensefalitis,radang otak|D
 G62.9|Polineuropati, tidak spesifik|polineuropati,neuropati|D|R20.2 R20.0
 G61.0|Sindrom Guillain-Barré|guillain barre,gbs,lumpuh layu|D
 G20|Penyakit Parkinson|parkinson|D|R25.1
-F05.9|Delirium, tidak spesifik|delirium|D|R41.0 R45.1
+F05.9|Delirium, tidak spesifik|delirium,kesadaran delirium|D|R41.0 R45.1|R41.0 R45.1
 F41.9|Gangguan cemas, tidak spesifik|ansietas,anxiety,gangguan cemas,gangguan kecemasan|D|R45.0
 F41.0|Gangguan panik|panik,serangan panik,panic attack|D|R00.2 R06.4 R45.0
 F32.9|Episode depresif, tidak spesifik|depresi,murung,depresif|D
 F20.9|Skizofrenia, tidak spesifik|skizofrenia,schizophrenia|D|R44.3
 F43.0|Reaksi stres akut|stres akut|D
-F10.0|Gangguan akibat alkohol: intoksikasi akut|mabuk,intoksikasi alkohol,minum alkohol,miras|D
+F10.0|Gangguan akibat alkohol: intoksikasi akut|mabuk,intoksikasi alkohol|D
+F10.2|Gangguan akibat alkohol: sindrom ketergantungan|ketergantungan alkohol,alkoholisme,kecanduan alkohol,pecandu alkohol|D
 F51.0|Insomnia nonorganik|insomnia nonorganik,insomnia primer|D
 E11.9|DM tipe 2 tanpa komplikasi|dm,diabetes,kencing manis,diabetes melitus|D|R35 R63.1 R73.9 R63.4
 E10.9|DM tipe 1 tanpa komplikasi|dm tipe 1,diabetes tipe 1|D
@@ -498,10 +521,29 @@ T14.0|Cedera superfisial, regio tubuh tidak spesifik|lecet,luka lecet,ekskoriasi
 T14.2|Fraktur, regio tubuh tidak spesifik|fraktur,patah tulang|D
 T14.3|Dislokasi, sprain, dan strain, regio tubuh tidak spesifik|keseleo,terkilir,dislokasi,sprain,salah urat|D
 S93.4|Sprain dan strain pergelangan kaki|pergelangan kaki terkilir,ankle sprain,keseleo kaki|D
-S06.0|Komosio serebri (gegar otak)|komosio,commotio,gegar otak,cedera kepala ringan,ckr|D|R51 R11 R55
+S06.0|Komosio serebri (gegar otak)|komosio,commotio,gegar otak,cedera kepala ringan,ckr|D|!W19/W01/W10/W06/W13/W14/W20/W22/V89.2/V29.9/V09.2/V19.9/Y04 R51 R11 R55
 S06.9|Cedera intrakranial, tidak spesifik|cedera kepala sedang,cedera kepala berat,cks,ckb|D
 S01.0|Luka terbuka kulit kepala|luka di kepala,luka robek kepala,luka robek di kepala,robek di kepala,luka kepala,kepala robek,kepala bocor,vulnus laceratum kepala|D
-S01.8|Luka terbuka bagian lain kepala (wajah)|luka di wajah,luka robek wajah,luka robek di wajah,robek di dahi,luka di dahi,luka dahi,luka pelipis,luka di pelipis,luka dagu,luka di dagu,luka alis|D
+S01.9|Luka terbuka kepala, bagian tidak spesifik||D
+S01.1|Luka terbuka kelopak mata dan area periokular||D
+S01.2|Luka terbuka hidung||D
+S01.3|Luka terbuka telinga||D
+S01.4|Luka terbuka pipi dan area temporomandibular||D
+S01.5|Luka terbuka bibir dan rongga mulut||D
+S11.9|Luka terbuka leher, bagian tidak spesifik||D
+S21.9|Luka terbuka toraks, bagian tidak spesifik||D
+S31.1|Luka terbuka dinding perut||D
+S41.0|Luka terbuka bahu||D
+S41.1|Luka terbuka lengan atas||D
+S51.0|Luka terbuka siku||D
+S51.9|Luka terbuka lengan bawah, bagian tidak spesifik||D
+S61.9|Luka terbuka pergelangan tangan dan tangan, bagian tidak spesifik||D
+S71.1|Luka terbuka paha||D
+S81.0|Luka terbuka lutut||D
+S91.0|Luka terbuka pergelangan kaki||D
+S91.1|Luka terbuka jari kaki tanpa kerusakan kuku||D
+S91.3|Luka terbuka bagian lain kaki||D
+S01.8|Luka terbuka bagian lain kepala (dahi, pelipis, dagu)|luka di wajah,luka robek wajah,luka robek di wajah,robek di dahi,luka di dahi,luka dahi,luka pelipis,luka di pelipis,luka dagu,luka di dagu,luka alis|D
 S61.0|Luka terbuka jari tangan tanpa kerusakan kuku|luka di jari,luka jari,luka robek di jari,jari tersayat,jari teriris,teriris,tersayat|D
 S81.8|Luka terbuka bagian lain tungkai bawah|luka di kaki,luka robek kaki,luka robek di kaki,luka di betis,luka di tulang kering,luka di tungkai|D
 S52.5|Fraktur ujung bawah radius|fraktur radius distal,colles,patah pergelangan tangan|D
@@ -551,7 +593,7 @@ W06|Jatuh dari tempat tidur|jatuh dari tempat tidur,jatuh dari kasur,jatuh dari 
 W13|Jatuh dari bangunan atau struktur|jatuh dari atap,jatuh dari balkon,jatuh dari gedung,jatuh dari lantai|C
 W14|Jatuh dari pohon|jatuh dari pohon,manjat pohon|C
 W20|Tertimpa benda yang dilempar, diproyeksikan, atau jatuh|tertimpa,kejatuhan|C
-W22|Terbentur benda lain|terbentur,kepentok|C
+W22|Terbentur benda lain|terbentur,kepentok,membentur,terkena sudut,tertumbuk|C
 W54|Digigit atau diserang anjing|digigit anjing,gigitan anjing|C
 W55|Digigit atau diserang mamalia lain|digigit kucing,cakaran kucing,gigitan kucing,dicakar kucing,digigit monyet,gigitan tikus|C
 W57|Digigit atau disengat serangga tidak berbisa|digigit serangga,gigitan nyamuk,digigit semut|C
@@ -564,6 +606,8 @@ X10|Kontak dengan minuman, makanan, lemak, dan minyak goreng panas|minyak panas,
 X12|Kontak dengan cairan panas lain|air panas,air mendidih|C
 Y04|Penyerangan dengan kekuatan tubuh|dipukul,dikeroyok,berkelahi,penganiayaan,ditinju|C
 X99|Penyerangan dengan benda tajam|ditusuk,dibacok|C
+Z72.1|Penggunaan alkohol|tuak,minum tuak,alkohol,minuman keras,miras,arak,ciu,minum alkohol,minuman beralkohol,peminum|Z
+Z72.0|Penggunaan tembakau|merokok,perokok,rokok|Z
 Z00.0|Pemeriksaan medis umum|medical check up,mcu,cek kesehatan,pemeriksaan kesehatan|Z
 Z00.1|Pemeriksaan kesehatan rutin anak|cek tumbuh kembang,pemeriksaan rutin anak|Z
 Z02.7|Penerbitan surat keterangan medis|surat sehat,surat keterangan sehat,surat sakit,surat keterangan dokter|Z
@@ -577,22 +621,145 @@ Z33|Keadaan hamil, insidental|hamil insidental|Z
 Z23.5|Kebutuhan imunisasi tetanus saja|suntik tetanus,imunisasi tetanus,vaksin tetanus|Z
 Z24.2|Kebutuhan imunisasi rabies|vaksin rabies,vaksin anti rabies|Z`;
 
-const DB=RAW.split('\n').map(l=>{const[c,t,k,y,f]=l.split('|');return{c,t,y,k:k.split(',').map(s=>s.trim()).filter(Boolean),f:f?f.split(' '):[]}});
+const DB=RAW.split('\n').map(l=>{const[c,t,k,y,f]=l.split('|');const tk=f?f.split(' ').filter(Boolean):[];return{c,t,y,k:k.split(',').map(s=>s.trim()).filter(Boolean),f:tk.flatMap(x=>x.replace('!','').split('/')),req:tk.filter(x=>x[0]==='!').map(x=>x.slice(1).split('/'))}});
 const BY=Object.fromEntries(DB.map(e=>[e.c,e]));
+/* pola regex tambahan (tidak bisa ditulis di RAW karena memuat | dan ,) */
+const RX={'K92.0':['re:munta[a-z]*(?:[\\s\\-]+munta[a-z]*)?[^.;\\n]{0,90}(?:darah|hitam|coklat|ampas kopi)','re:(?:darah|hitam)[^.;\\n]{0,40}muntah'],'R41.0':['re:orientasi[^.;\\n]{0,40}terganggu']};
+for(const c in RX)BY[c].k.push(...RX[c]);
 const FEM=/^(O|N7|N8|N9|D25|N6|B37\.3|Z3[2-4])/,MAL=/^(N4[0-9]|N5)/;
 const NOTE={'I84.9':'ICD-10 WHO 2016+ memindahkan hemoroid ke K64; INA-CBG masih memakai 2010.','K35.9':'Edisi 2016+ memakai K35.8; edisi 2010 memakai K35.9.','R42':'Vertigo dengan sebab spesifik dikode ke H81.-.','T30.0':'Bila lokasi diketahui, pakai T20–T25 sesuai regio dan derajat, ditambah T31.- untuk luas permukaan.','T14.1':'Bila lokasi diketahui, pakai kode S sesuai regio (mis. S01.- kepala, S61.- tangan/jari, S81.- tungkai bawah).','T14.2':'Bila tulang diketahui, pakai kode S sesuai regio.','A09.9':'Pastikan sesuai edisi; sebagian RS memakai A09 tanpa subkategori.','E11.5':'Ulkus kaki diabetik: kode E11.5, tambahkan L97 bila perlu menunjukkan ulkus.','I48':'Edisi 2010 belum membagi I48 menjadi subkategori.'};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>' '+s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/(\w)2\b/g,'$1 $1').replace(/[^a-z0-9.]+/g,' ').replace(/\s+/g,' ')+' ';
-const NEG=/(tidak|tanpa|tdk|tak|bukan|menyangkal|disangkal|negatif|belum ada|no)( ada| pernah| terdapat)?\s$/;
+const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const norm=s=>' '+fold(s).replace(/[^a-z0-9.]+/g,' ').replace(/\s+/g,' ')+' ';
+
+/* ---- Mesin pembaca S/O ---- */
 const reCache={};
-function hit(text,kw){
-  const k=norm(kw).trim();if(!k)return false;
-  const re=reCache[k]||(reCache[k]=new RegExp(' '+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=[a-z]{0,3} )','g'));
-  re.lastIndex=0;let m;
-  while((m=re.exec(text))){const pre=text.slice(Math.max(0,m.index-22),m.index+1);if(!NEG.test(pre))return true}
-  return false;
+function kwRe(k){
+  if(reCache[k])return reCache[k];
+  let src;
+  if(k.startsWith('re:'))src=k.slice(3);
+  else{const w=fold(k).split(/[\s\-]+/).filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));src='(?<![a-z0-9])'+w.join('[a-z]{0,3}[\\s\\-/]+')+'(?=[a-z]{0,3}(?![a-z]))'}
+  return reCache[k]=new RegExp(src,'g');
+}
+// kata/tanda yang menyatakan negatif dalam satu klausa
+const NEGW=/disangkal|tidak ada|tdk ada|tidak didapatkan|tidak dikeluhkan|tidak diketahui|tidak dijumpai|tidak tampak|negatif|\(\s*-\s*\)|(?:^|[\s:])-\s*\/\s*-|:\s*-\s*$|tidak teraba|tidak membesar|tidak meningkat|tidak hiperemis|dalam batas normal|(?<![a-z])dbn(?![a-z])/;
+const POSW=/\(\s*\+\s*\)|\+\s*\/\s*\+/;
+const NEGPRE=/(?:tidak|tanpa|tdk|tak|bukan|menyangkal|disangkal|belum ada|no)(?: ada| pernah| terdapat| mengalami| merasakan)?\s+$/;
+const LISTSEG=/^\s*[-•*]?\s*(?:[a-z.() ]{1,20}:\s*)?(?:keluhan|riwayat|seperti|tidak ada keluhan)/;
+function segments(t){
+  const out=[],re=/\n|;|\.(?=\s|$)/g;let last=0,m;
+  const push=(a,b)=>{
+    const str=t.slice(a,b);if(!str.trim())return;
+    const cl=[];let p=a,cm;const cre=/,|\s--?>\s/g;
+    while((cm=cre.exec(str))){cl.push({s:p,e:a+cm.index});p=a+cm.index+cm[0].length}
+    cl.push({s:p,e:b});
+    for(const c of cl){const x=t.slice(c.s,c.e);c.neg=NEGW.test(x);c.pos=POSW.test(x)}
+    const whole=LISTSEG.test(str)&&cl[cl.length-1].neg&&!cl.some(c=>c.pos);
+    out.push({s:a,e:b,whole,cl,txt:str});
+  };
+  while((m=re.exec(t))){push(last,m.index);last=m.index+m[0].length}
+  push(last,t.length);
+  return out;
+}
+function polarity(t,S,i,j){
+  const sg=S.find(s=>i>=s.s&&i<s.e);if(!sg)return true;
+  if(sg.whole)return false;
+  const c=sg.cl.find(c=>i>=c.s&&i<=c.e)||sg.cl[0];
+  const after=t.slice(j,c.e);
+  if(/^\s*(?:\(\s*\+\s*\)|\+\s*\/\s*\+|\+(?![\d]))/.test(after))return true;
+  if(/^\s*(?:\(\s*-\s*\)|-\s*\/\s*-|-\s*$|:\s*-\s*$)/.test(after))return false;
+  if(c.neg)return false;
+  if(NEGPRE.test(t.slice(Math.max(sg.s,i-30),i)))return false;
+  return true;
+}
+// Tanda vital
+function vitals(t){
+  const V={};let m;
+  const td=/(?:^|[^a-z])(?:td|tekanan darah|bp)\s*[:=]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/g;
+  while((m=td.exec(t))){const s=+m[1],d=+m[2];if(!V.td)V.td=[s,d];if(!V.tdMax||s>V.tdMax[0]||d>V.tdMax[1])V.tdMax=[Math.max(s,V.tdMax?V.tdMax[0]:0),Math.max(d,V.tdMax?V.tdMax[1]:0)];if(!V.tdMin||s<V.tdMin[0])V.tdMin=[s,d]}
+  if((m=/(?:^|[^a-z])(?:n|nadi|hr|fn)\s*[:=]?\s*(\d{2,3})\s*(?:x|kali|bpm|\/\s*m)/.exec(t)))V.n=+m[1];
+  if((m=/(?:^|[^a-z])(?:rr|napas|nafas|respirasi|frekuensi napas)\s*[:=]?\s*(\d{1,2})\s*(?:x|kali|\/\s*m)/.exec(t)))V.rr=+m[1];
+  const sr=/(?:^|[^a-z0-9])(?:s|suhu|temp|temperatur|t)\s*[:=]?\s*(3[3-9]|4[0-2])(?:[.,](\d))?\s*(°|o\s*c|c(?![a-z])|derajat)?/g;
+  while((m=sr.exec(t))){if(m[2]!=null||m[3]){V.s=parseFloat(m[1]+'.'+(m[2]||0));break}}
+  if((m=/spo2?\s*[:=]?\s*(\d{2,3})\s*%/.exec(t)))V.spo2=+m[1];
+  if((m=/gcs\s*[:=]?\s*(?:e\s*(\d)\s*m\s*(\d)\s*v\s*(\d))?\s*(?:=\s*)?(\d{1,2})?/.exec(t))){const tot=m[4]?+m[4]:m[1]?(+m[1])+(+m[2])+(+m[3]):null;if(tot)V.gcs=tot}
+  return V;
+}
+const SITES=[[/kulit kepala|scalp|oksipital|occipital|parietal|vertex/,'S01.0'],[/kelopak mata|palpebra|periorbita/,'S01.1'],[/hidung|nasal(?!\s*kanul)/,'S01.2'],[/telinga|aurikul/,'S01.3'],[/pipi|bukal|buccal|mandibul/,'S01.4'],[/bibir|labi(?:um|al)/,'S01.5'],[/dahi|frontal|alis|supraorbita|pelipis|temporal|dagu|mentum|wajah|muka|fasial/,'S01.8'],[/leher|colli/,'S11.9'],[/dada|thora[kx]|toraks/,'S21.9'],[/dinding perut|abdomen/,'S31.1'],[/bahu/,'S41.0'],[/lengan atas|brachi/,'S41.1'],[/siku|cubit/,'S51.0'],[/lengan bawah|antebrachi/,'S51.9'],[/jari kaki|digiti pedis/,'S91.1'],[/jari|digiti/,'S61.0'],[/pergelangan tangan|telapak tangan|punggung tangan|palmar|manus|tangan/,'S61.9'],[/paha|femor/,'S71.1'],[/lutut|genu/,'S81.0'],[/betis|kruris|cruris|tungkai bawah|tulang kering|pretibia/,'S81.8'],[/pergelangan kaki|maleol|ankle/,'S91.0'],[/telapak kaki|tumit|pedis|punggung kaki|kaki/,'S91.3'],[/kepala/,'S01.9']];
+const WOUND=/luka (?:terbuka|robek|sobek|tusuk|iris|sayat|bacok)|vulnus(?: laceratum| punctum| scissum| ictum| morsum)?|laserasi/g;
+const PLACES=[[/rumah|kamar mandi|dapur|kamar tidur|teras|halaman rumah/,'0','di rumah'],[/panti|asrama|barak|mess/,'1','di institusi hunian'],[/sekolah|kampus|rumah sakit|puskesmas/,'2','di sekolah/institusi umum'],[/lapangan|olahraga|kolam renang|gym/,'3','di area olahraga'],[/jalan raya|di jalan|jalan tol|trotoar/,'4','di jalan raya'],[/pasar|toko|mall|kantor|restoran|warung/,'5','di area perdagangan/jasa'],[/pabrik|proyek|konstruksi|tambang/,'6','di area industri/konstruksi'],[/sawah|kebun|ladang|peternakan/,'7','di area pertanian']];
+
+function scan(raw){
+  const t=fold(raw),S=segments(t),pos={},neg={},spans=[];
+  for(const e of DB)for(const k of e.k){
+    const re=kwRe(k);re.lastIndex=0;let m;
+    while((m=re.exec(t))){
+      if(!m[0]){re.lastIndex++;continue}
+      const lab=k.startsWith('re:')?m[0].trim().replace(/\s+/g,' ').slice(0,40):k;
+      if(polarity(t,S,m.index,m.index+m[0].length))spans.push({c:e.c,k:lab,s:m.index,e:m.index+m[0].length});
+      else (neg[e.c]=neg[e.c]||new Set()).add(lab);
+    }
+  }
+  const keep=spans.filter(a=>!spans.some(b=>b!==a&&b.c!==a.c&&b.s<=a.s&&b.e>=a.e&&(b.e-b.s)>(a.e-a.s)));
+  for(const a of keep)(pos[a.c]=pos[a.c]||[]).includes(a.k)||pos[a.c].push(a.k);
+  return{t,S,pos,neg,spans:keep};
+}
+
+function analyse(){
+  const raw=$('q').value,cx=ctx();
+  const {t,S,pos,neg,spans}=scan(raw);
+  const add=(c,l)=>{(pos[c]=pos[c]||[]).includes(l)||pos[c].push(l)};
+  const hints=[],extra={};
+  // TTV
+  const V=vitals(t),vit=[];
+  if(V.td){const [s,d]=V.td,[S1,D1]=V.tdMax||V.td;vit.push({l:'TD '+s+'/'+d+(V.tdMax&&(S1!==s||D1!==d)?' (tertinggi '+S1+'/'+D1+')':''),a:S1>=140||D1>=90||V.tdMin[0]<90});
+    if(S1>=140||D1>=90)add('R03.0','TD '+S1+'/'+D1);
+    if(S1>=180||D1>=120){add('I10','TD '+S1+'/'+D1);hints.push('TD '+S1+'/'+D1+' mmHg: krisis hipertensi. ICD-10 WHO 2010 tidak punya kode khusus krisis hipertensi (I16 hanya ada di ICD-10-CM), jadi dikode I10. Bila ada ensefalopati hipertensif pakai I67.4; bila ada kerusakan organ lain, kode juga organ yang terkena. Bila hipertensi belum ditegakkan, cukup R03.0.')}
+    if(V.tdMin[0]<90)add('I95.9','TD '+V.tdMin[0]+'/'+V.tdMin[1]);}
+  if(V.n!=null){vit.push({l:'N '+V.n,a:V.n>100||V.n<60});if(V.n>100)add('R00.0','N '+V.n+'x/menit');if(V.n<60)add('R00.1','N '+V.n+'x/menit')}
+  if(V.rr!=null)vit.push({l:'RR '+V.rr,a:V.rr>20||V.rr<12});
+  if(V.s!=null){vit.push({l:'S '+V.s+'°C',a:V.s>=37.5||V.s<36});if(V.s>=37.5)add('R50.9','S '+V.s+'°C')}
+  if(V.spo2!=null){vit.push({l:'SpO2 '+V.spo2+'%',a:V.spo2<95});if(V.spo2<94)add('R09.0','SpO2 '+V.spo2+'%')}
+  if(V.gcs!=null){vit.push({l:'GCS '+V.gcs,a:V.gcs<15});if(V.gcs<=8)add('R40.2','GCS '+V.gcs)}
+  const sirs=[V.s!=null&&(V.s>38||V.s<36)?'S '+V.s:null,V.n>90?'N '+V.n:null,V.rr>20?'RR '+V.rr:null].filter(Boolean);
+  if(sirs.length>=2){extra['A41.9']='Kriteria SIRS '+sirs.length+'/4 terpenuhi ('+sirs.join(', ')+'; leukosit belum dinilai). Pertimbangkan sepsis bila ada sumber infeksi; nilai qSOFA/SOFA.';}
+  // Luka terbuka: tentukan regio dari kalimat luka dan baris status lokalis
+  WOUND.lastIndex=0;let wm,found=[];
+  while((wm=WOUND.exec(t))){
+    if(!polarity(t,S,wm.index,wm.index+wm[0].length))continue;
+    const sg=S.find(s=>wm.index>=s.s&&wm.index<s.e);
+    const ctxTxt=[sg?sg.txt:'',...S.filter(s=>/^\s*[-•]?\s*(?:status lokalis|st\.? lokalis|regio|lokasi luka)/.test(s.txt)).map(s=>s.txt)].join(' ');
+    for(const [re,c] of SITES){const mm=new RegExp('(?<![a-z])(?:'+re.source+')').exec(ctxTxt);if(mm){found.push([c,mm[0]]);break}}
+  }
+  if(found.length){for(const [c,w] of found)add(c,'luka terbuka '+w);delete pos['T14.1']}
+  if(['R10.0','R10.1','R10.2','R10.3'].some(c=>pos[c]))delete pos['R10.4'];
+  // Susun hasil
+  const G=[],D=[],C=[],Z=[];
+  for(const e of DB){
+    if(!allowed(e,cx))continue;
+    const direct=pos[e.c],feat=e.f.filter(f=>pos[f]);
+    if(e.y==='D'){
+      if(direct)D.push({e,s:100+direct.join('').length+feat.length*5,why:direct,feat});
+      else if(extra[e.c])D.push({e,s:60,why:null,feat,note:extra[e.c]});
+      else if(feat.length>=2&&e.req.every(g=>g.some(c=>pos[c]))&&!(e.c[0]==='O'&&!cx.preg))D.push({e,s:feat.length*10+feat.length/e.f.length*10,why:null,feat});
+    }else if(direct){
+      let ee=e;
+      if(e.y==='C'&&/^[WXY]/.test(e.c)&&e.c.length===3){
+        const sp=spans.filter(x=>x.c===e.c),txt=sp.map(x=>{const sg=S.find(s=>x.s>=s.s&&x.s<s.e);return sg?sg.txt:''}).join(' ');
+        const pl=PLACES.find(([re])=>re.test(txt));
+        if(pl)ee={...e,c:e.c+'.'+pl[1],t:e.t+', '+pl[2]};
+      }
+      ({G,C,Z})[e.y].push({e:ee,s:direct.join('').length,why:direct,feat:[]});
+    }
+  }
+  D.sort((a,b)=>b.s-a.s);G.sort((a,b)=>b.s-a.s);C.sort((a,b)=>b.s-a.s);
+  // Daftar yang disangkal / negatif
+  const negs=[];for(const c in neg)if(!pos[c])for(const k of neg[c])if(!negs.includes(k))negs.push(k);
+  if(pos['Z72.1'])hints.push('Ada riwayat konsumsi alkohol (Z72.1). Bila memenuhi kriteria ketergantungan pakai F10.2; penyakit hati terkait alkohol dikode K70.-.');
+  if(pos['K92.0']&&pos['R11'])hints.push('Muntah berulang lalu hematemesis: pertimbangkan sindrom Mallory-Weiss (K22.6) selain gastritis erosif atau ulkus peptikum.');
+  return{G,D:D.slice(0,12),C,Z,cx,vit,negs,hints};
 }
 
 let sel=[];try{sel=JSON.parse(localStorage.getItem('icd_sel')||'[]')}catch(e){}
@@ -602,35 +769,15 @@ try{const c=JSON.parse(localStorage.getItem('icd_ctx')||'null');if(c){if(c.q!=nu
 function ctx(){return{sex:$('sex').value,preg:$('preg').checked,age:$('age').value}}
 function allowed(e,cx){if(cx.sex==='L'&&FEM.test(e.c))return false;if(cx.sex==='P'&&MAL.test(e.c))return false;return true}
 
-function analyse(){
-  const text=norm($('q').value),cx=ctx();
-  const m={};
-  for(const e of DB){const ks=e.k.filter(k=>hit(text,k));if(ks.length)m[e.c]=ks}
-  // kata kunci yang lebih panjang menutupi yang lebih pendek (mis. "kejang demam" vs "kejang")
-  const all=Object.entries(m).flatMap(([c,ks])=>ks.map(k=>({c,k:norm(k).trim()})));
-  for(const a of all)for(const b of all)if(a.c!==b.c&&b.k!==a.k&&a.k.includes(b.k)&&m[b.c]){m[b.c]=m[b.c].filter(x=>norm(x).trim()!==b.k);if(!m[b.c].length)delete m[b.c]}
-  const G=[],D=[],C=[],Z=[];
-  for(const e of DB){
-    if(!allowed(e,cx))continue;
-    const direct=m[e.c];
-    const feat=e.f.filter(f=>m[f]);
-    if(e.y==='D'){
-      if(direct)D.push({e,s:100+direct.join('').length+feat.length*5,why:direct,feat});
-      else if(feat.length>=2&&!(e.c[0]==='O'&&!cx.preg))D.push({e,s:feat.length*10+feat.length/e.f.length*10,why:null,feat});
-    }else if(direct){({G,C,Z})[e.y].push({e,s:direct.join('').length,why:direct,feat:[]})}
-  }
-  D.sort((a,b)=>b.s-a.s);G.sort((a,b)=>b.s-a.s);C.sort((a,b)=>b.s-a.s);
-  return{G,D:D.slice(0,12),C,Z,cx};
-}
-
 function card(r){
   const e=r.e,on=sel.some(s=>s.c===e.c);
   let why='';
   if(r.why)why='Cocok dengan: '+r.why.map(w=>'<mark>'+esc(w)+'</mark>').join(' ');
-  if(r.feat&&r.feat.length)why+=(why?' · ':'')+'Gejala pendukung: '+r.feat.map(f=>esc(f)+' '+esc(BY[f].t.split(' (')[0].split(',')[0].toLowerCase())).join('; ');
+  if(r.feat&&r.feat.length)why+=(why?' · ':'')+'Temuan pendukung: '+r.feat.map(f=>esc(f)+' '+esc(BY[f].t.split(' (')[0].split(',')[0].toLowerCase())).join('; ');
+  if(r.note)why+=(why?'<br>':'')+esc(r.note);
   if(NOTE[e.c])why+=(why?'<br>':'')+esc(NOTE[e.c]);
   const tag=r.why||e.y!=='D'?'':'<span class="tag">pertimbangkan</span>';
-  return `<div class="item${on?' on':''}"><span class="code">${esc(e.c)}</span><span class="t">${esc(e.t)}${tag}</span><span class="btns"><a href="https://icd.who.int/browse10/2010/en#/${esc(e.c)}" target="_blank" rel="noopener" aria-label="Lihat ${esc(e.c)} di WHO">WHO</a><button data-add="${esc(e.c)}" aria-pressed="${on}">${on?'Terpilih':'Pilih'}</button></span>${why?`<span class="why">${why}</span>`:''}</div>`;
+  return `<div class="item${on?' on':''}"><span class="code">${esc(e.c)}</span><span class="t">${esc(e.t)}${tag}</span><span class="btns"><a href="https://icd.who.int/browse10/2010/en#/${esc(e.c)}" target="_blank" rel="noopener" aria-label="Lihat ${esc(e.c)} di WHO">WHO</a><button data-add="${esc(e.c)}" data-t="${esc(e.t)}" aria-pressed="${on}">${on?'Terpilih':'Pilih'}</button></span>${why?`<span class="why">${why}</span>`:''}</div>`;
 }
 function group(title,sub,rows,empty){
   return `<section class="grp"><h2>${title}<small>${sub}</small></h2>${rows.length?`<div class="list">${rows.map(card).join('')}</div>`:`<p class="empty">${empty}</p>`}</section>`;
@@ -638,16 +785,19 @@ function group(title,sub,rows,empty){
 function render(){
   const r=analyse();
   try{localStorage.setItem('icd_ctx',JSON.stringify({q:$('q').value,...r.cx}))}catch(e){}
-  const h=[];
+  const h=[...r.hints];
   const hasInj=r.D.some(x=>/^[ST]/.test(x.e.c)&&x.why);
-  if(hasInj&&!r.C.length)h.push('Ada kode cedera atau keracunan. Tambahkan kode penyebab luar (V01–Y98): sebutkan mekanismenya di keluhan, mis. "jatuh dari motor", "digigit anjing", "tersiram air panas".');
+  if(hasInj&&!r.C.length)h.push('Ada kode cedera atau keracunan. Tambahkan kode penyebab luar (V01–Y98): tuliskan mekanismenya, mis. "jatuh dari motor", "digigit anjing", "tersiram air panas".');
+  if(r.C.some(x=>/^[WXY]\d\d$/.test(x.e.c)))h.push('Kode penyebab luar W00–Y34 memakai karakter ke-4 untuk tempat kejadian (.0 rumah, .4 jalan raya, dst.). Sebutkan tempatnya, mis. "jatuh di rumah".');
   if(r.cx.preg)h.push('Pasien hamil/nifas: kode Bab XV (O00–O99) didahulukan. Bila keluhan tidak berkaitan dengan kehamilan, kode penyakitnya lalu tambahkan Z33.');
   if(r.G.length&&r.D.some(x=>x.why))h.push('Bila salah satu diagnosis sudah tegak, gejala yang menjadi bagian dari diagnosis itu tidak perlu dikode lagi.');
-  $('hints').innerHTML=h.length?'<div style="margin-top:16px">'+h.map(x=>`<p class="hint">${esc(x)}</p>`).join('')+'</div>':'';
-  if(!$('q').value.trim()){$('res').innerHTML='<p class="empty">Ketik keluhan pasien untuk melihat saran kode.</p>';return}
+  $('vit').innerHTML=r.vit.length?r.vit.map(v=>`<span class="vc${v.a?' ab':''}">${esc(v.l)}</span>`).join(''):'';
+  $('hints').innerHTML=(h.length?'<div style="margin-top:16px">'+h.map(x=>`<p class="hint">${esc(x)}</p>`).join('')+'</div>':'')+
+    (r.negs.length?`<p class="negs"><b>Disangkal / negatif, tidak dikode:</b> ${r.negs.map(esc).join(', ')}</p>`:'');
+  if(!$('q').value.trim()){$('res').innerHTML='<p class="empty">Tempel Subjective dan Objective pasien untuk melihat saran kode.</p>';return}
   $('res').innerHTML=
-    group('Kode gejala',' Bab XVIII dan gejala organ, dipakai bila diagnosis belum tegak',r.G,'Tidak ada gejala yang dikenali. Coba sinonim lain, mis. "sesak" atau "nyeri ulu hati".')+
-    group('Diagnosis',' disebut langsung atau didukung ≥2 gejala; bukan pengganti penilaian klinis',r.D,'Belum ada diagnosis yang cocok. Tambahkan diagnosis kerja atau temuan pemeriksaan.')+
+    group('Kode gejala',' Bab XVIII dan gejala organ, dipakai bila diagnosis belum tegak',r.G,'Tidak ada gejala positif yang dikenali.')+
+    group('Diagnosis',' disebut langsung atau didukung ≥2 temuan; bukan pengganti penilaian klinis',r.D,'Belum ada diagnosis yang cocok. Tambahkan diagnosis kerja di bagian A bila sudah ada.')+
     (r.C.length?group('Penyebab luar',' kode tambahan untuk cedera dan keracunan',r.C,''):'')+
     (r.Z.length?group('Layanan dan faktor kesehatan',' Bab XXI',r.Z,''):'');
 }
@@ -711,12 +861,13 @@ function buildPrompt(){
   const q=$('q').value.trim(),cx=ctx();
   const prompt=`Anda adalah koder klinis (perekam medis) senior di Indonesia. Gunakan ICD-10 WHO edisi 2010 (yang dipakai INA-CBG/BPJS).
 Data pasien: usia ${cx.age||'tidak disebut'} tahun; jenis kelamin ${cx.sex==='L'?'laki-laki':cx.sex==='P'?'perempuan':'tidak disebut'}; ${cx.preg?'sedang hamil/nifas':'status kehamilan tidak disebut/tidak hamil'}.
-Keluhan dan temuan (abaikan yang dinegasikan): """${q}"""
+Catatan Subjective/Objective pasien (abaikan temuan yang disangkal, bertanda (-) atau -/-): """${q}"""
 
 Aturan:
-- Kode gejala (terutama Bab XVIII R00-R99) untuk tiap keluhan utama yang belum dijelaskan diagnosis pasti.
+- Baca anamnesis, riwayat (RPD, kebiasaan), tanda vital, dan pemeriksaan fisik.
+- Kode gejala (terutama Bab XVIII R00-R99) untuk keluhan dan temuan positif yang belum dijelaskan diagnosis pasti.
 - Diagnosis banding paling mungkin, maksimal 5, urut dari yang paling mungkin, masing-masing dengan alasan singkat dan pemeriksaan yang memastikan.
-- Cedera/keracunan: sertakan kode penyebab luar (V01-Y98) bila mekanismenya disebut.
+- Cedera: kode S sesuai regio luka (status lokalis) dan kode penyebab luar (V01-Y98) dengan karakter ke-4 tempat kejadian bila disebut.
 - Kehamilan: dahulukan Bab XV.
 - Pakai kode 4 karakter bila subkategori ada. Jangan mengarang kode; bila ragu berikan kategori 3 karakter.
 - Semua teks dalam bahasa Indonesia, ringkas.
