@@ -75,30 +75,10 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
     </div>
     <div class="acts">
       <button id="ai" class="primary" hidden>Analisis dengan Claude</button>
-      <button id="ask" hidden>Tanya di Claude.ai</button>
       <button id="clr">Kosongkan</button>
     </div>
+    <p class="note" id="aialt" hidden>Ingin hasil dicek langsung ke basis data kode? <a id="toArt" href="https://claude.ai/artifact/5eEbv74vaJuQhC3hgK2L7L" target="_blank" rel="noopener">Buka versi Claude dari alat ini</a> — keluhan otomatis disalin, tinggal tempel.</p>
     <p class="note" id="ainote">Pencarian kode berjalan sepenuhnya di perangkat ini, dengan atau tanpa internet.</p>
-    <details id="cset" hidden>
-      <summary>Pengaturan Claude</summary>
-      <p class="note" style="margin-top:0">Ada dua cara memakai Claude di aplikasi ini saat online:</p>
-      <ol class="note" style="padding-left:20px">
-        <li><b>Analisis dengan Claude</b>: hasil tampil di sini dan dicek ke basis data. Butuh API key Anthropic (dari console.anthropic.com, berbayar per pemakaian, terpisah dari langganan Claude).</li>
-        <li><b>Tanya di Claude.ai</b>: membuka Claude.ai dengan pertanyaan terisi, memakai langganan Claude Anda, tanpa API key.</li>
-      </ol>
-      <label for="ckey">API key Anthropic</label>
-      <input id="ckey" type="password" autocomplete="off" placeholder="sk-ant-…" style="width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px">
-      <label for="cmodel" style="margin-top:10px">Model</label>
-      <select id="cmodel" style="height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;width:100%">
-        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (disarankan)</option>
-        <option value="claude-haiku-5-5">Claude Haiku 5.5 (lebih cepat dan murah)</option>
-        <option value="claude-opus-5-5">Claude Opus 5.5 (paling teliti)</option>
-      </select>
-      <div class="acts"><button id="csave" class="primary">Simpan</button><button id="ctest">Tes koneksi</button><button id="cdel">Hapus API key</button></div>
-      <p class="note" id="cstat"></p>
-      <p class="note" id="cmsg" aria-live="polite"></p>
-      <p class="note">API key hanya disimpan di browser perangkat ini dan dikirim langsung ke Anthropic, tidak ke tempat lain. Saat analisis, isi kotak keluhan terkirim ke Anthropic: jangan tulis nama, nomor rekam medis, atau identitas pasien. Jangan pasang aplikasi di perangkat bersama bila API key tersimpan.</p>
-    </details>
     <p class="note" id="ios">Di iPhone/iPad: buka di Safari → tombol Bagikan → <b>Tambah ke Layar Utama</b> agar bisa dipakai offline.</p>
   </section>
 
@@ -745,80 +725,48 @@ Balas HANYA JSON valid dengan bentuk:
 {"ringkasan":"1-2 kalimat","gejala":[{"kode":"R50.9","judul":"...","alasan":"..."}],"diagnosis":[{"kode":"A01.0","judul":"...","alasan":"...","konfirmasi":"..."}],"penyebab_luar":[{"kode":"...","judul":"...","alasan":"..."}],"catatan":["aturan koding yang relevan"]}`;
   return prompt;
 }
-/* Mesin Claude: (1) di dalam claude.ai = kemampuan sample; (2) di aplikasi/berkas = API Anthropic dengan API key milik pengguna */
-let mode=null,apiKey='',apiModel='claude-sonnet-5-5';
-try{apiKey=localStorage.getItem('icd_key')||'';apiModel=localStorage.getItem('icd_model')||apiModel}catch(e){}
+/* Claude: di dalam claude.ai memakai kemampuan sample; di aplikasi/berkas membuka aplikasi Claude (atau claude.ai) dengan pertanyaan terisi */
 const parseJSON=t=>{t=String(t||'');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))};
-async function callAPI(prompt,key,model){
-  let r;
-  try{
-    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:2500,messages:[{role:'user',content:prompt}]})});
-  }catch(e){throw{code:'network'}}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){const m=(j.error&&j.error.message)||'';throw{code:r.status===401?'bad_key':r.status===429?'rate_limited':r.status===529||r.status>=500?'overloaded':r.status===404?'bad_model':'api',message:m}}
-  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
-}
-async function runClaude(prompt){
-  if(mode==='sample'){
-    if(typeof sample.json==='function')return await sample.json(prompt,{modelTier:'default'});
-    const r=await sample(prompt,{modelTier:'default'});return parseJSON(r.text);
-  }
-  if(mode==='api')return parseJSON(await callAPI(prompt,apiKey,apiModel));
-  throw{code:'no_mode'};
-}
-const ERR={bad_key:'API key ditolak. Periksa kembali di Pengaturan Claude.',rate_limited:'Terlalu banyak permintaan. Coba lagi sebentar lagi.',overloaded:'Server Claude sedang sibuk. Coba lagi beberapa saat lagi.',bad_model:'Model tidak tersedia untuk API key ini. Pilih model lain di Pengaturan Claude.',network:'Tidak dapat menghubungi Claude. Periksa koneksi internet.',no_mode:'Claude belum diatur. Buka Pengaturan Claude di bawah.'};
-$('ai').addEventListener('click',async()=>{
-  if(busy)return;
-  if(!navigator.onLine){$('aibox').hidden=false;$('aiout').innerHTML='';$('aistat').textContent='Sedang offline. Analisis Claude butuh internet; saran dari basis data di atas tetap bisa dipakai.';return}
-  if(!mode){$('cset').open=true;$('ckey').focus();return}
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+function openURL(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+async function inClaude(){
   if(!$('q').value.trim()){$('q').focus();return}
   busy=true;$('ai').disabled=true;$('aibox').hidden=false;$('aiout').innerHTML='';$('aistat').textContent='Claude sedang menganalisis keluhan…';
   try{
-    const d=await runClaude(buildPrompt());
+    let d;
+    if(typeof sample.json==='function')d=await sample.json(buildPrompt(),{modelTier:'default'});
+    else d=parseJSON((await sample(buildPrompt(),{modelTier:'default'})).text);
     aiData=d&&typeof d==='object'?d:{};
     $('aistat').textContent='Kode diberi label hijau bila cocok dengan basis data lokal; label kuning perlu dicek di ICD-10 Browser WHO sebelum dipakai.';
     showAI(aiData);
   }catch(e){
-    if(e&&e.code==='not_granted'&&mode==='sample'){sample=null;setMode();$('aibox').hidden=true}
-    else $('aistat').textContent=(e&&ERR[e.code])||('Analisis gagal'+(e&&e.message?': '+e.message:'')+'. Coba lagi, atau gunakan saran dari basis data di atas.');
+    if(e&&e.code==='not_granted'){sample=null;setMode();$('aibox').hidden=true}
+    else $('aistat').textContent=e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Coba lagi sebentar lagi.':'Analisis gagal. Coba lagi, atau gunakan saran dari basis data di atas.';
   }finally{busy=false;$('ai').disabled=false}
-});
-/* Tanya di Claude.ai: memakai langganan Claude, tanpa API key */
-$('ask').addEventListener('click',async()=>{
+}
+async function toClaudeApp(){
   if(!$('q').value.trim()){$('q').focus();return}
-  const pr=buildPrompt().replace(/\n\nBalas HANYA JSON[\s\S]*$/,'\n\nJawab dalam bentuk tabel: kode, judul, alasan.');
-  try{await navigator.clipboard.writeText(pr)}catch(e){}
-  const a=document.createElement('a');a.href='https://claude.ai/new?q='+encodeURIComponent(pr);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
-  $('aibox').hidden=false;$('aiout').innerHTML='';$('aistat').textContent='Claude.ai dibuka di tab/aplikasi baru dengan pertanyaan terisi. Bila kolomnya kosong, tempel (paste): pertanyaannya sudah disalin.';
+  const pr=buildPrompt().replace(/\n\nBalas HANYA JSON[\s\S]*$/,'\n\nJawab ringkas dalam tabel: kode, judul, alasan; lalu diagnosis banding dengan pemeriksaan yang memastikan, dan catatan koding.');
+  await copyText(pr);
+  openURL('https://claude.ai/new?q='+encodeURIComponent(pr));
+  $('aibox').hidden=false;$('aiout').innerHTML='';
+  $('aistat').textContent='Pertanyaan dikirim ke Claude. Bila aplikasi Claude terpasang, analisis berjalan di sana; bila tidak, terbuka di claude.ai. Bila kolom pesan kosong, tempel (paste): pertanyaannya sudah disalin.';
+}
+$('ai').addEventListener('click',()=>{
+  if(busy)return;
+  if(!navigator.onLine){$('aibox').hidden=false;$('aiout').innerHTML='';$('aistat').textContent='Sedang offline. Analisis Claude butuh internet; saran dari basis data di atas tetap bisa dipakai.';return}
+  sample?inClaude():toClaudeApp();
 });
+$('toArt').addEventListener('click',()=>{copyText($('q').value)});
 function setMode(){
-  mode=sample?'sample':apiKey?'api':null;
-  const inClaude=!!sample;
-  $('ai').hidden=false;
-  $('ai').textContent=mode?'Analisis dengan Claude':'Aktifkan analisis Claude';
-  $('ask').hidden=inClaude;
-  $('cset').hidden=inClaude;
-  $('cstat').textContent=apiKey?'Tersimpan di perangkat ini · model '+apiModel:'Belum ada API key.';
-  $('ainote').textContent=mode?'Pencarian kode berjalan di perangkat ini. Analisis Claude berjalan saat online.':'Pencarian kode berjalan di perangkat ini, dengan atau tanpa internet.';
+  $('ai').hidden=false;$('ai').textContent='Analisis dengan Claude';
+  $('aialt').hidden=!!sample;
+  $('ainote').textContent='Pencarian kode berjalan di perangkat ini. Analisis Claude berjalan saat online'+(sample?'.':' lewat aplikasi Claude atau claude.ai.');
   aiOnline();
 }
-function aiOnline(){const on=navigator.onLine;$('ai').disabled=!on;$('ask').disabled=!on;$('ai').title=on?'':'Butuh internet'}
+function aiOnline(){const on=navigator.onLine;$('ai').disabled=!on;$('ai').title=on?'':'Butuh internet'}
 addEventListener('online',aiOnline);addEventListener('offline',aiOnline);
-$('cmodel').value=apiModel;
-$('csave').addEventListener('click',()=>{
-  const k=$('ckey').value.trim();if(k){apiKey=k;$('ckey').value=''}
-  apiModel=$('cmodel').value;
-  try{localStorage.setItem('icd_key',apiKey);localStorage.setItem('icd_model',apiModel)}catch(e){}
-  setMode();$('cmsg').textContent=apiKey?'Tersimpan.':'Masukkan API key terlebih dahulu.';
-});
-$('ctest').addEventListener('click',async()=>{
-  const k=$('ckey').value.trim()||apiKey;if(!k){$('cmsg').textContent='Masukkan API key terlebih dahulu.';return}
-  $('cmsg').textContent='Menguji…';
-  try{await callAPI('Balas hanya: OK',k,$('cmodel').value);$('cmsg').textContent='Terhubung. Jangan lupa tekan Simpan.'}
-  catch(e){$('cmsg').textContent=ERR[e.code]||('Gagal: '+(e.message||e.code))}
-});
-$('cdel').addEventListener('click',()=>{apiKey='';try{localStorage.removeItem('icd_key')}catch(e){}setMode();$('cmsg').textContent='API key dihapus dari perangkat ini.'});
-if(window.claude&&claude.use){$('ask').hidden=true;$('cset').hidden=true;(async()=>{try{sample=await claude.use('sample')}catch(e){}setMode()})()}else setMode();
+if(window.claude&&claude.use){(async()=>{try{sample=await claude.use('sample')}catch(e){}setMode()})()}else setMode();
 
 render();renderSel();
 
